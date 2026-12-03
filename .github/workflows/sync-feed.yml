@@ -1,0 +1,34 @@
+name: Sync feed from Drive
+
+# feed.xml のコピーは Google Drive に feed.txt として置いてある
+# （Drive は .xml を直接ダウンロードさせてくれないため .txt にしている）。
+# 毎朝の制作フローが feed.txt を更新したら、このワークフローが
+# それを GitHub に取り込んで GitHub Pages のフィードを更新する。
+# Castbox の登録 URL は変わらない。
+
+on:
+  schedule:
+    # 平日 06:45 America/Mexico_City (UTC-6, 夏時間なし) = 12:45 UTC
+    - cron: '45 12 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download feed from Drive
+        run: |
+          curl -sSL "https://drive.google.com/uc?id=1MlML8W3oIia0uNX162F09THj3diTwdQR&export=download" -o /tmp/feed-new.xml
+          python3 -c "import xml.etree.ElementTree as ET; ET.parse('/tmp/feed-new.xml'); print('XML OK')"
+          cp /tmp/feed-new.xml feed.xml
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add feed.xml
+          git diff --cached --quiet || git commit -m "Sync feed.xml from Drive"
+          git push
