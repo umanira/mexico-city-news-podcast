@@ -8,8 +8,14 @@ name: Sync feed from Drive
 
 on:
   schedule:
-    # 平日 06:45 America/Mexico_City (UTC-6, 夏時間なし) = 12:45 UTC
+    # 平日 06:15 / 06:45 / 07:15 / 07:45 / 08:15 America/Mexico_City (UTC-6, 夏時間なし)
+    # GitHub の定時実行は遅れることがあるため、朝のうちに複数回試みる。
+    # フィードに変更がなければ何もしない。
+    - cron: '15 12 * * 1-5'
     - cron: '45 12 * * 1-5'
+    - cron: '15 13 * * 1-5'
+    - cron: '45 13 * * 1-5'
+    - cron: '15 14 * * 1-5'
   workflow_dispatch:
 
 permissions:
